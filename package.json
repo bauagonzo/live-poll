@@ -3,8 +3,8 @@
   "version": "2.0.0",
   "description": "Live polling application on Cloudflare Workers + D1",
   "scripts": {
-    "dev": "wrangler pages dev",
-    "deploy": "wrangler pages deploy",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
     "migrate:local": "wrangler d1 execute live-poll-db --local --file=migrations/0001_init.sql",
     "migrate:remote": "wrangler d1 execute live-poll-db --remote --file=migrations/0001_init.sql"
   },

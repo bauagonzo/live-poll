@@ -1,6 +1,9 @@
 name = "live-poll"
+main = "src/index.ts"
 compatibility_date = "2024-12-01"
-pages_build_output_dir = "public"
+
+[assets]
+directory = "public"
 
 [[d1_databases]]
 binding = "DB"
