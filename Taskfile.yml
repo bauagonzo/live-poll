@@ -1,0 +1,81 @@
+version: '3'
+
+vars:
+  PROJECT_NAME: live-poll
+  D1_DB_NAME: live-poll-db
+
+tasks:
+  default:
+    desc: Show available tasks
+    cmds:
+      - task --list
+
+  setup:
+    desc: Install dependencies
+    cmds:
+      - npm install
+    status:
+      - test -d node_modules
+
+  dev:
+    desc: Start local development server (wrangler + local D1)
+    deps: [setup, migrate:local]
+    cmds:
+      - npx wrangler pages dev
+
+  stop:
+    desc: Stop running dev server
+    cmds:
+      - pkill -f "wrangler pages dev" || true
+
+  restart:
+    desc: Stop and restart dev server
+    cmds:
+      - task: stop
+      - task: dev
+
+  migrate:local:
+    desc: Run D1 migrations locally
+    deps: [setup]
+    cmds:
+      - npx wrangler d1 execute {{.D1_DB_NAME}} --local --file=migrations/0001_init.sql
+
+  migrate:remote:
+    desc: Run D1 migrations on Cloudflare
+    deps: [setup]
+    cmds:
+      - npx wrangler d1 execute {{.D1_DB_NAME}} --remote --file=migrations/0001_init.sql
+
+  clean:
+    desc: Remove local data and build artifacts
+    cmds:
+      - rm -rf .wrangler/ node_modules/
+
+  # Cloudflare deployment tasks
+  cf:login:
+    desc: Login to Cloudflare
+    cmds:
+      - npx wrangler login
+
+  cf:d1:create:
+    desc: Create D1 database on Cloudflare (run once, then update wrangler.toml with the ID)
+    cmds:
+      - npx wrangler d1 create {{.D1_DB_NAME}}
+      - echo "⚠️  Copy the database_id into wrangler.toml"
+
+  cf:secret:
+    desc: Set the admin password secret
+    cmds:
+      - npx wrangler pages secret put ADMIN_PASSWORD
+
+  cf:deploy:
+    desc: Deploy to Cloudflare Pages
+    deps: [setup]
+    cmds:
+      - npx wrangler pages deploy public --project-name={{.PROJECT_NAME}}
+
+  deploy:
+    desc: Full deploy (migrate + deploy)
+    cmds:
+      - task: migrate:remote
+      - task: cf:deploy
