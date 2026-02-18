@@ -21,7 +21,7 @@ tasks:
     desc: Start local development server (wrangler + local D1)
     deps: [setup, migrate:local]
     cmds:
-      - npx wrangler pages dev
+      - npx wrangler pages dev --ip 0.0.0.0
 
   stop:
     desc: Stop running dev server
