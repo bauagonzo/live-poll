@@ -1,19 +1,19 @@
 {
   "name": "live-polling-app",
-  "version": "1.0.0",
-  "description": "Live polling application with SQLite backend",
-  "main": "server.js",
+  "version": "2.0.0",
+  "description": "Live polling application on Cloudflare Workers + D1",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "wrangler pages dev",
+    "deploy": "wrangler pages deploy",
+    "migrate:local": "wrangler d1 execute live-poll-db --local --file=migrations/0001_init.sql",
+    "migrate:remote": "wrangler d1 execute live-poll-db --remote --file=migrations/0001_init.sql"
   },
   "dependencies": {
-    "body-parser": "^2.2.1",
-    "cors": "^2.8.5",
-    "express": "^5.1.0",
-    "sqlite3": "^5.1.7"
+    "hono": "^4.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.11"
+    "wrangler": "^3.0.0",
+    "@cloudflare/workers-types": "^4.0.0",
+    "typescript": "^5.0.0"
   }
 }
